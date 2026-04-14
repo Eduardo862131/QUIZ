@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <title>Quiz UC12 & UC13 - Desenvolvimento Mobile</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .quiz-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .quiz-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .shuffle-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+
+        .shuffle-icon {
+            animation: spin 2s linear infinite;
+        }
+
+        @keyframes spin {
+            100% { transform: rotate(360deg); }
+        }
+
+        .score-badge {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .quiz-title {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .question-counter {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 15px;
+        }
+
+        .progress-bar {
+            background: rgba(255, 255, 255, 0.3);
+            height: 8px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: white;
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        .quiz-body {
+            padding: 40px;
+        }
+
+        .category-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .category-uc13 {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .category-uc12 {
+            background: #e9d5ff;
+            color: #6b21a8;
+        }
+
+        .question-text {
+            font-size: 22px;
+            font-weight: bold;
+            color: #1f2937;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .option-button {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+        }
+
+        .option-button:hover:not(.disabled) {
+            border-color: #a78bfa;
+            background: #f5f3ff;
+            transform: translateX(5px);
+        }
+
+        .option-button.disabled {
+            cursor: default;
+            opacity: 0.6;
+        }
+
+        .option-button.correct {
+            border-color: #10b981;
+            background: #d1fae5;
+        }
+
+        .option-button.incorrect {
+            border-color: #ef4444;
+            background: #fee2e2;
+        }
+
+        .option-content {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex: 1;
+        }
+
+        .option-letter {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .option-text {
+            color: #1f2937;
+            font-weight: 500;
+            font-size: 16px;
+        }
+
+        .option-icon {
+            width: 24px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+
+        .explanation-box {
+            background: #dbeafe;
+            border-left: 4px solid #3b82f6;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 25px;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .explanation-title {
+            font-weight: bold;
+            color: #1e3a8a;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .explanation-text {
+            color: #1e40af;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .next-button {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .next-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        /* Results Screen */
+        .results-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .trophy-icon {
+            font-size: 80px;
+            margin-bottom: 15px;
+        }
+
+        .results-title {
+            font-size: 36px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .results-subtitle {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+
+        .results-body {
+            padding: 40px;
+        }
+
+        .score-circle-container {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .score-circle {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 20px;
+        }
+
+        .score-circle svg {
+            transform: rotate(-90deg);
+        }
+
+        .score-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .score-number {
+            font-size: 48px;
+            font-weight: bold;
+            color: #1f2937;
+        }
+
+        .score-total {
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        .percentage-text {
+            font-size: 56px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .percentage-label {
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        .performance-box {
+            padding: 25px;
+            border-radius: 12px;
+            border: 2px solid;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .performance-title {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .performance-message {
+            font-size: 16px;
+            color: #4b5563;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid;
+        }
+
+        .stat-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: 36px;
+            font-weight: bold;
+        }
+
+        .stat-correct {
+            background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+            border-color: #10b981;
+        }
+
+        .stat-correct .stat-header {
+            color: #065f46;
+        }
+
+        .stat-correct .stat-value {
+            color: #047857;
+        }
+
+        .stat-incorrect {
+            background: linear-gradient(135deg, #fee2e2, #fecaca);
+            border-color: #ef4444;
+        }
+
+        .stat-incorrect .stat-header {
+            color: #991b1b;
+        }
+
+        .stat-incorrect .stat-value {
+            color: #dc2626;
+        }
+
+        .restart-button {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .restart-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .tip-box {
+            margin-top: 25px;
+            padding: 20px;
+            background: #f9fafb;
+            border-radius: 12px;
+            display: flex;
+            align-items: start;
+            gap: 10px;
+        }
+
+        .tip-icon {
+            color: #f59e0b;
+            flex-shrink: 0;
+            font-size: 20px;
+        }
+
+        .tip-text {
+            font-size: 14px;
+            color: #6b7280;
+            line-height: 1.6;
+        }
+
+        .loading-screen {
+            text-align: center;
+            padding: 100px 20px;
+            color: white;
+        }
+
+        .loading-icon {
+            font-size: 48px;
+            margin-bottom: 20px;
+            display: inline-block;
+            animation: spin 1s linear infinite;
+        }
+
+        .loading-text {
+            font-size: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .quiz-title {
+                font-size: 22px;
+            }
+
+            .question-text {
+                font-size: 18px;
+            }
+
+            .quiz-body {
+                padding: 25px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .results-title {
+                font-size: 28px;
+            }
+
+            .percentage-text {
+                font-size: 42px;
+                /* MOBILE FIX SEM ALTERAR DESIGN */
+@media (max-width: 768px) {
+
+    body {
+        padding: 10px;
+    }
+
+    .container {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .quiz-card {
+        border-radius: 15px;
+    }
+
+    .quiz-body {
+        overflow-x: hidden;
+    }
+
+    .option-button {
+        width: 100%;
+    }
+}
+
+/* Melhor toque no celular */
+.option-button {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+}
+
+/* Evita zoom automático */
+button, input, textarea {
+    font-size: 16px;
+}
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="app"></div>
+    </div>
+
+    <script>
+        // Dados das questões
+        const questions = [
+            // UC13 - Codificar aplicações em Dispositivos Móveis
+            {
+                id: 1,
+                category: "UC13",
+                question: "Qual é a principal razão técnica para implementar listeners de Lifecycle (Resume, Pause, Stop) em aplicações móveis?",
+                options: [
+                    "Para melhorar a estética da interface do usuário",
+                    "Para gerenciar interrupções e evitar desperdício de memória RAM ao retornar ao app",
+                    "Para aumentar a velocidade de download de dados",
+                    "Para reduzir o tamanho do código fonte"
+                ],
+                correctAnswer: 1,
+                explanation: "O Lifecycle é crítico porque apps mobile podem ser interrompidos a qualquer momento por chamadas, notificações ou economia de energia, exigindo gestão adequada de estado e memória."
+            },
+            {
+                id: 2,
+                category: "UC13",
+                question: "Na otimização de performance mobile, qual técnica é usada para reduzir lentidão causada por excesso de imagens?",
+                options: [
+                    "Aumentar o tamanho das imagens para melhor qualidade",
+                    "Lazy Loading com gerenciamento de cache",
+                    "Carregar todas as imagens ao iniciar o app",
+                    "Converter todas as imagens para formato BMP"
+                ],
+                correctAnswer: 1,
+                explanation: "Lazy Loading (carregamento sob demanda) combinado com cache de imagens é a solução técnica para otimizar performance e reduzir consumo de recursos."
+            },
+            {
+                id: 3,
+                category: "UC13",
+                question: "Qual a vantagem de usar async/await ao consumir APIs REST em aplicações móveis?",
+                options: [
+                    "Reduz o tamanho do arquivo final compilado",
+                    "Permite buscar dados sem travar a interface do usuário",
+                    "Aumenta a velocidade de processamento do servidor",
+                    "Elimina a necessidade de usar JSON"
+                ],
+                correctAnswer: 1,
+                explanation: "Funções assíncronas permitem requisições não-bloqueantes, mantendo a interface responsiva enquanto aguarda dados do servidor."
+            },
+            {
+                id: 4,
+                category: "UC13",
+                question: "Para que serve o uso de SQLite ou SharedPreferences em aplicações móveis?",
+                options: [
+                    "Substituir completamente APIs REST",
+                    "Permitir persistência local e funcionamento offline parcial",
+                    "Melhorar a qualidade gráfica da interface",
+                    "Aumentar a velocidade da rede WiFi"
+                ],
+                correctAnswer: 1,
+                explanation: "Bancos de dados leves permitem armazenar dados essenciais localmente, garantindo funcionalidade mesmo sem conexão à internet."
+            },
+            {
+                id: 5,
+                category: "UC13",
+                question: "Por que a componentização é preferível a telas estáticas no desenvolvimento mobile?",
+                options: [
+                    "Componentes ocupam menos espaço de armazenamento",
+                    "Permite reutilização de código e manutenção mais eficiente",
+                    "Telas estáticas não funcionam em dispositivos Android",
+                    "Componentes não precisam de testes"
+                ],
+                correctAnswer: 1,
+                explanation: "Widgets/Componentes reutilizáveis facilitam manutenção, reduzem duplicação de código e permitem escalabilidade do projeto."
+            },
+            {
+                id: 6,
+                category: "UC13",
+                question: "Qual metodologia foi adotada na UC13 para desenvolvimento com entregas incrementais?",
+                options: [
+                    "Metodologia Waterfall",
+                    "Desenvolvimento Ágil",
+                    "Modelo em Cascata",
+                    "Programação Extrema exclusivamente"
+                ],
+                correctAnswer: 1,
+                explanation: "A Metodologia Ágil foi escolhida por permitir entregas incrementais e adaptação rápida às mudanças de requisitos."
+            },
+            {
+                id: 7,
+                category: "UC13",
+                question: "Qual é o tempo de resposta ideal alcançado nas transições de tela após otimização?",
+                options: [
+                    "Inferior a 10 segundos",
+                    "Inferior a 2 segundos",
+                    "Inferior a 5 segundos",
+                    "Inferior a 30 segundos"
+                ],
+                correctAnswer: 1,
+                explanation: "O resultado da otimização foi um tempo de resposta inferior a 2 segundos, considerado ideal para boa experiência do usuário."
+            },
+            {
+                id: 8,
+                category: "UC13",
+                question: "Por que aplicações mobile requerem 'rigor técnico superior à web tradicional'?",
+                options: [
+                    "Porque mobile tem mais usuários",
+                    "Devido à necessidade de economia de recursos (bateria, memória, processamento)",
+                    "Porque a linguagem mobile é mais complexa",
+                    "Porque não existem frameworks para mobile"
+                ],
+                correctAnswer: 1,
+                explanation: "Mobile exige gestão rigorosa de recursos limitados como bateria, processamento e memória, diferente da web tradicional."
+            },
+            {
+                id: 9,
+                category: "UC13",
+                question: "Como Flexbox e Media Queries contribuem para o desenvolvimento mobile?",
+                options: [
+                    "Aumentam a velocidade do processador",
+                    "Garantem responsividade entre diferentes tamanhos de tela",
+                    "Reduzem o consumo de bateria",
+                    "Eliminam bugs de programação"
+                ],
+                correctAnswer: 1,
+                explanation: "Flexbox e Media Queries permitem interfaces fluidas que se adaptam desde smartphones de 5 polegadas até tablets de 10 polegadas."
+            },
+            {
+                id: 10,
+                category: "UC13",
+                question: "Qual é a função de gestos como swipe e long press na experiência mobile?",
+                options: [
+                    "Reduzir o tamanho do aplicativo",
+                    "Melhorar engajamento e percepção de performance",
+                    "Aumentar o consumo de bateria",
+                    "Substituir todos os botões tradicionais"
+                ],
+                correctAnswer: 1,
+                explanation: "Gestos e animações suaves melhoram o engajamento do usuário e criam percepção de sistema mais fluido e performático."
+            },
+            // UC12 - Desenvolvimento de Interface Mobile
+            {
+                id: 11,
+                category: "UC12",
+                question: "Qual princípio de design mobile estabelece que elementos interativos devem ter pelo menos 44x44 pixels?",
+                options: [
+                    "Princípio da Hierarquia Visual",
+                    "Princípio da Área de Toque Adequada (Touch Target)",
+                    "Princípio da Simetria",
+                    "Princípio do Contraste"
+                ],
+                correctAnswer: 1,
+                explanation: "A área de toque adequada (44x44px mínimo) garante que usuários possam interagir facilmente com elementos sem erros, seguindo guidelines iOS e Android."
+            },
+            {
+                id: 12,
+                category: "UC12",
+                question: "No Material Design, qual componente é recomendado para ações primárias flutuantes?",
+                options: [
+                    "AppBar",
+                    "Floating Action Button (FAB)",
+                    "Snackbar",
+                    "Drawer Navigation"
+                ],
+                correctAnswer: 1,
+                explanation: "O FAB (Floating Action Button) é o componente padrão do Material Design para destacar a ação mais importante da tela."
+            },
+            {
+                id: 13,
+                category: "UC12",
+                question: "Qual padrão de navegação mobile é mais adequado para aplicativos com 3-5 seções principais de mesmo nível hierárquico?",
+                options: [
+                    "Hamburger Menu",
+                    "Tab Bar / Bottom Navigation",
+                    "Infinite Scroll",
+                    "Card-based Navigation"
+                ],
+                correctAnswer: 1,
+                explanation: "Tab Bar/Bottom Navigation é ideal para 3-5 seções de mesmo nível, permitindo acesso rápido sem ocupar muito espaço."
+            },
+            {
+                id: 14,
+                category: "UC12",
+                question: "O que significa 'Mobile First' no contexto de design de interface?",
+                options: [
+                    "Desenvolver apenas para dispositivos móveis",
+                    "Projetar primeiro para telas menores e depois expandir para maiores",
+                    "Priorizar iOS sobre Android",
+                    "Usar apenas componentes nativos"
+                ],
+                correctAnswer: 1,
+                explanation: "Mobile First significa iniciar o design pelas limitações das telas menores, garantindo experiência essencial antes de expandir para telas maiores."
+            },
+            {
+                id: 15,
+                category: "UC12",
+                question: "Qual valor de contraste mínimo é recomendado pela WCAG 2.1 para textos normais (AA)?",
+                options: [
+                    "2:1",
+                    "4.5:1",
+                    "7:1",
+                    "10:1"
+                ],
+                correctAnswer: 1,
+                explanation: "WCAG 2.1 nível AA requer contraste mínimo de 4.5:1 para texto normal, garantindo acessibilidade para usuários com baixa visão."
+            },
+            {
+                id: 16,
+                category: "UC12",
+                question: "Qual técnica de prototipagem permite testar fluxos de navegação antes da implementação?",
+                options: [
+                    "Wireframing de baixa fidelidade",
+                    "Protótipo interativo de alta fidelidade",
+                    "Documentação técnica apenas",
+                    "Mockup estático sem interações"
+                ],
+                correctAnswer: 1,
+                explanation: "Protótipos interativos de alta fidelidade permitem simular navegação e interações reais, validando UX antes de codificar."
+            },
+            {
+                id: 17,
+                category: "UC12",
+                question: "No iOS Human Interface Guidelines, qual é a zona de alcance mais confortável para o polegar em telas grandes?",
+                options: [
+                    "Canto superior esquerdo",
+                    "Parte inferior central e inferior direita",
+                    "Centro exato da tela",
+                    "Canto superior direito"
+                ],
+                correctAnswer: 1,
+                explanation: "A zona natural do polegar em telas grandes fica na parte inferior central e direita, onde elementos importantes devem ser posicionados."
+            },
+            {
+                id: 18,
+                category: "UC12",
+                question: "Qual componente de feedback é mais apropriado para confirmações breves que não interrompem o fluxo do usuário?",
+                options: [
+                    "Alert Dialog modal",
+                    "Toast / Snackbar",
+                    "Full-screen loading",
+                    "Pop-up bloqueante"
+                ],
+                correctAnswer: 1,
+                explanation: "Toast/Snackbar fornece feedback temporário e não-intrusivo, ideal para confirmações que não exigem ação imediata do usuário."
+            },
+            {
+                id: 19,
+                category: "UC12",
+                question: "O que caracteriza um sistema de Design System bem estruturado para mobile?",
+                options: [
+                    "Usar cores aleatórias em cada tela",
+                    "Componentes reutilizáveis, tokens de design e documentação consistente",
+                    "Ter apenas um tipo de botão",
+                    "Evitar padrões de interface"
+                ],
+                correctAnswer: 1,
+                explanation: "Design System eficaz inclui componentes reutilizáveis, tokens (cores, espaçamentos, tipografia) e documentação para consistência."
+            },
+            {
+                id: 20,
+                category: "UC12",
+                question: "Por que animações de transição (motion design) são importantes em interfaces mobile?",
+                options: [
+                    "Para aumentar o tempo que usuário passa no app",
+                    "Para fornecer contexto espacial e continuidade entre estados da interface",
+                    "Para ocultar problemas de performance",
+                    "Para tornar o app mais pesado"
+                ],
+                correctAnswer: 1,
+                explanation: "Motion design fornece continuidade espacial, ajuda usuários a entender mudanças de contexto e torna a experiência mais fluida e natural."
+            }
+        ];
+
+        // Estado da aplicação
+        let state = {
+            shuffledQuestions: [],
+            currentQuestionIndex: 0,
+            selectedAnswer: null,
+            score: 0,
+            showResult: false,
+            showExplanation: false
+        };
+
+        // Função para embaralhar array
+        function shuffleArray(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        // Função para embaralhar opções de uma questão
+        function shuffleQuestion(question) {
+            const optionsWithIndex = question.options.map((option, index) => ({
+                option,
+                originalIndex: index
+            }));
+
+            const shuffled = shuffleArray(optionsWithIndex);
+            const newCorrectIndex = shuffled.findIndex(
+                item => item.originalIndex === question.correctAnswer
+            );
+
+            return {
+                ...question,
+                shuffledOptions: shuffled.map(item => item.option),
+                shuffledCorrectAnswer: newCorrectIndex
+            };
+        }
+
+        // Inicializar quiz
+        function initQuiz() {
+            state.shuffledQuestions = shuffleArray(questions).map(q => shuffleQuestion(q));
+            state.currentQuestionIndex = 0;
+            state.selectedAnswer = null;
+            state.score = 0;
+            state.showResult = false;
+            state.showExplanation = false;
+            render();
+        }
+
+        // Selecionar resposta
+        function selectAnswer(index) {
+            if (state.selectedAnswer !== null) return;
+
+            const currentQuestion = state.shuffledQuestions[state.currentQuestionIndex];
+            state.selectedAnswer = index;
+            state.showExplanation = true;
+
+            if (index === currentQuestion.shuffledCorrectAnswer) {
+                state.score++;
+            }
+
+            render();
+        }
+
+        // Próxima questão
+        function nextQuestion() {
+            if (state.currentQuestionIndex < state.shuffledQuestions.length - 1) {
+                state.currentQuestionIndex++;
+                state.selectedAnswer = null;
+                state.showExplanation = false;
+            } else {
+                state.showResult = true;
+            }
+            render();
+        }
+
+        // Reiniciar quiz
+        function restartQuiz() {
+            initQuiz();
+        }
+
+        // Obter mensagem de performance
+        function getPerformanceData(percentage) {
+            if (percentage === 100) return {
+                title: "Perfeito! 🏆",
+                message: "Você dominou completamente o conteúdo de UC12 e UC13!",
+                bgColor: "#fef3c7",
+                borderColor: "#f59e0b"
+            };
+            if (percentage >= 80) return {
+                title: "Excelente! 🌟",
+                message: "Você tem um conhecimento sólido sobre desenvolvimento mobile!",
+                bgColor: "#d1fae5",
+                borderColor: "#10b981"
+            };
+            if (percentage >= 60) return {
+                title: "Bom trabalho! 👍",
+                message: "Você está no caminho certo, mas há espaço para melhorar.",
+                bgColor: "#dbeafe",
+                borderColor: "#3b82f6"
+            };
+            if (percentage >= 40) return {
+                title: "Continue praticando! 📚",
+                message: "Revise o conteúdo e tente novamente para melhorar sua pontuação.",
+                bgColor: "#fed7aa",
+                borderColor: "#f97316"
+            };
+            return {
+                title: "Não desista! 💪",
+                message: "Estude mais o material e refaça o quiz. Você consegue!",
+                bgColor: "#fee2e2",
+                borderColor: "#ef4444"
+            };
+        }
+
+        // Renderizar quiz
+        function renderQuiz() {
+            const currentQuestion = state.shuffledQuestions[state.currentQuestionIndex];
+            const progress = ((state.currentQuestionIndex + 1) / state.shuffledQuestions.length) * 100;
+
+            return `
+                <div class="quiz-card">
+                    <div class="quiz-header">
+                        <div class="header-top">
+                            <div class="shuffle-badge">
+                                <span class="shuffle-icon">🔄</span>
+                                <span>Quiz Embaralhado</span>
+                            </div>
+                            <div class="score-badge">
+                                Pontuação: ${state.score}/${state.currentQuestionIndex}
+                            </div>
+                        </div>
+                        <h1 class="quiz-title">Quiz UC12 & UC13 - Desenvolvimento Mobile</h1>
+                        <p class="question-counter">
+                            Questão ${state.currentQuestionIndex + 1} de ${state.shuffledQuestions.length}
+                        </p>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${progress}%"></div>
+                        </div>
+                    </div>
+
+                    <div class="quiz-body">
+                        <span class="category-badge category-${currentQuestion.category.toLowerCase()}">
+                            ${currentQuestion.category === 'UC13' 
+                                ? 'UC13 - Codificar Aplicações Mobile' 
+                                : 'UC12 - Desenvolvimento de Interface Mobile'}
+                        </span>
+                        
+                        <h2 class="question-text">${currentQuestion.question}</h2>
+
+                        <div class="options-container">
+                            ${currentQuestion.shuffledOptions.map((option, index) => {
+                                const isCorrect = index === currentQuestion.shuffledCorrectAnswer;
+                                const isSelected = index === state.selectedAnswer;
+                                const isDisabled = state.selectedAnswer !== null;
+                                
+                                let className = 'option-button';
+                                if (isDisabled) className += ' disabled';
+                                if (isCorrect && isDisabled) className += ' correct';
+                                if (isSelected && !isCorrect && isDisabled) className += ' incorrect';
+
+                                const icon = isDisabled 
+                                    ? (isCorrect ? '✓' : (isSelected ? '✗' : ''))
+                                    : '';
+
+                                return `
+                                    <button class="${className}" onclick="selectAnswer(${index})" ${isDisabled ? 'disabled' : ''}>
+                                        <div class="option-content">
+                                            <div class="option-letter">${String.fromCharCode(65 + index)}</div>
+                                            <span class="option-text">${option}</span>
+                                        </div>
+                                        ${icon ? `<span class="option-icon">${icon}</span>` : ''}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        ${state.showExplanation ? `
+                            <div class="explanation-box">
+                                <div class="explanation-title">
+                                    📖 Explicação:
+                                </div>
+                                <p class="explanation-text">${currentQuestion.explanation}</p>
+                            </div>
+                        ` : ''}
+
+                        ${state.selectedAnswer !== null ? `
+                            <button class="next-button" onclick="nextQuestion()">
+                                Próxima Questão →
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        // Renderizar resultados
+        function renderResults() {
+            const percentage = (state.score / state.shuffledQuestions.length) * 100;
+            const performance = getPerformanceData(percentage);
+            const circumference = 2 * Math.PI * 70;
+            const dashoffset = circumference * (1 - percentage / 100);
+
+            return `
+                <div class="quiz-card">
+                    <div class="results-header">
+                        <div class="trophy-icon">🏆</div>
+                        <h1 class="results-title">Quiz Finalizado!</h1>
+                        <p class="results-subtitle">Veja seu desempenho abaixo</p>
+                    </div>
+
+                    <div class="results-body">
+                        <div class="score-circle-container">
+                            <div class="score-circle">
+                                <svg width="200" height="200">
+                                    <circle cx="100" cy="100" r="70" stroke="#e5e7eb" stroke-width="12" fill="none"/>
+                                    <circle cx="100" cy="100" r="70" stroke="url(#gradient)" stroke-width="12" fill="none"
+                                            stroke-dasharray="${circumference}" stroke-dashoffset="${dashoffset}"
+                                            stroke-linecap="round" style="transition: stroke-dashoffset 1s ease"/>
+                                    <defs>
+                                        <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#667eea"/>
+                                            <stop offset="100%" stop-color="#764ba2"/>
+                                        </linearGradient>
+                                    </defs>
+                                </svg>
+                                <div class="score-text">
+                                    <div class="score-number">${state.score}</div>
+                                    <div class="score-total">de ${state.shuffledQuestions.length}</div>
+                                </div>
+                            </div>
+                            <div class="percentage-text">${percentage.toFixed(0)}%</div>
+                            <p class="percentage-label">Acertos</p>
+                        </div>
+
+                        <div class="performance-box" style="background: ${performance.bgColor}; border-color: ${performance.borderColor}">
+                            <h2 class="performance-title" style="color: ${performance.borderColor}">${performance.title}</h2>
+                            <p class="performance-message">${performance.message}</p>
+                        </div>
+
+                        <div class="stats-grid">
+                            <div class="stat-card stat-correct">
+                                <div class="stat-header">
+                                    🎯 Corretas
+                                </div>
+                                <div class="stat-value">${state.score}</div>
+                            </div>
+                            <div class="stat-card stat-incorrect">
+                                <div class="stat-header">
+                                    🎖️ Incorretas
+                                </div>
+                                <div class="stat-value">${state.shuffledQuestions.length - state.score}</div>
+                            </div>
+                        </div>
+
+                        <button class="restart-button" onclick="restartQuiz()">
+                            🔄 Refazer Quiz (Novas Questões Embaralhadas)
+                        </button>
+
+                        <div class="tip-box">
+                            <span class="tip-icon">⭐</span>
+                            <p class="tip-text">
+                                <strong>Dica:</strong> As questões são embaralhadas toda vez que você reinicia o quiz.
+                                Pratique múltiplas vezes para dominar todo o conteúdo!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Renderizar loading
+        function renderLoading() {
+            return `
+                <div class="loading-screen">
+                    <div class="loading-icon">🔄</div>
+                    <p class="loading-text">Embaralhando questões...</p>
+                </div>
+            `;
+        }
+
+        // Renderizar aplicação
+        function render() {
+            const app = document.getElementById('app');
+            
+            if (state.shuffledQuestions.length === 0) {
+                app.innerHTML = renderLoading();
+            } else if (state.showResult) {
+                app.innerHTML = renderResults();
+            } else {
+                app.innerHTML = renderQuiz();
+            }
+        }
+
+        // Inicializar aplicação
+        window.onload = () => {
+    initQuiz();
+};
+
+
+    document.addEventListener("DOMContentLoaded", function () {
+        initQuiz();
+    });
+
+    </script>
+</body>
+</html>
